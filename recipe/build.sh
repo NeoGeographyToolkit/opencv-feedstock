@@ -85,6 +85,7 @@ cmake -LAH -G "Ninja"                                                     \
     -DCMAKE_CXX_STANDARD=17                                               \
     -DWITH_AVIF=1                                                         \
     -DWITH_EIGEN=1                                                        \
+    -DOPENCV_ENABLE_NONFREE=ON                                            \
     -DBUILD_TESTS=0                                                       \
     -DBUILD_DOCS=0                                                        \
     -DBUILD_PERF_TESTS=0                                                  \

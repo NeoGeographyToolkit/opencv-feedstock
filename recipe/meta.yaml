@@ -24,12 +24,12 @@
 {% set PY_VER_MAJOR = PY_VER.split('.')[0] %}
 {% set PY_VER_MINOR = PY_VER.split('.')[1] %}
 
-{% set build = 12 %}
+{% set build = 0 %}
 
 # Allow the qt version to be easily read from the build number 100's value.
 # This used to be more important when we supported both qt5 and qt6
 {% if qt_version == "6" %}
-{% set build = build + 600 %}
+{% set build = build %}
 {% endif %}
 
 package:
@@ -62,8 +62,7 @@ source:
 
 build:
   number: {{ build }}
-  string: headless_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version == "none"]
-  string: qt{{ qt_version }}_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version != "none"]
+  string: ngt3.8.0_{{ target_platform | replace("-", "_") }}_{{ PKG_BUILDNUM }}
   run_exports:
     # https://abi-laboratory.pro/index.php?view=timeline&l=opencv
     # Things seem to change every patch versions, mostly the dnn module
@@ -81,7 +80,7 @@ requirements:
     - qt6-main                               # [build_platform != target_platform and qt_version == 6]
     # pkg-config is required to find ffpmeg
     - pkg-config
-    - cmake
+    - cmake 3.31.*
     - ninja
     - libgomp                        # [linux]
     # ICE when enabling this
@@ -138,7 +137,7 @@ test:
     # One test done on different versions of python on each platform
     - liblapack * *openblas           # [py==36]
     - liblapack * *mkl                # [py==37 and linux64]
-    - cmake
+    - cmake 3.31.*
     - ninja
   files:
     - CMakeLists.txt
@@ -177,8 +176,7 @@ outputs:
   - name: libopencv
   - name: opencv
     build:
-      string: headless_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version == "none"]
-      string: qt{{ qt_version }}_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version != "none"]
+      string: ngt3.8.0_{{ target_platform | replace("-", "_") }}_{{ PKG_BUILDNUM }}
     requirements:
       host:
         # Explicitely add a python requirement so that the hash changes between
@@ -196,8 +194,7 @@ outputs:
 
   - name: py-opencv
     build:
-      string: headless_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version == "none"]
-      string: qt{{ qt_version }}_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version != "none"]
+      string: ngt3.8.0_{{ target_platform | replace("-", "_") }}_{{ PKG_BUILDNUM }}
       run_exports:
         # Should we even have this???
         # don't pin the python version so hard.
@@ -234,6 +231,7 @@ outputs:
         - test.avi
       commands:
         - python run_py_test.py
+        - python -c "import cv2; cv2.xfeatures2d.SURF_create()"
         - if [[ $($PYTHON -c 'import cv2; print(cv2.__version__)') != $PKG_VERSION ]]; then exit 1; fi  # [unix]
         - python -c "import cv2; assert 'Unknown' not in cv2.videoio_registry.getBackendName(cv2.CAP_V4L)"  # [linux]
         - python -c "import cv2, re; assert re.search('Lapack:\s+YES', cv2.getBuildInformation())"
