@@ -80,7 +80,7 @@ requirements:
     - qt6-main                               # [build_platform != target_platform and qt_version == 6]
     # pkg-config is required to find ffpmeg
     - pkg-config
-    - cmake 3.31.*
+    - cmake
     - ninja
     - libgomp                        # [linux]
     # ICE when enabling this
@@ -93,7 +93,7 @@ requirements:
     - libegl-devel                       # [linux and (qt_version == 5 or qt_version == 6)]
     - python
     - numpy
-    - eigen
+    - eigen 3.4.0
     # Specify lgpl version of ffmpeg so that there are
     # no questions about the license of the resulting opencv
     # binary
@@ -137,7 +137,7 @@ test:
     # One test done on different versions of python on each platform
     - liblapack * *openblas           # [py==36]
     - liblapack * *mkl                # [py==37 and linux64]
-    - cmake 3.31.*
+    - cmake
     - ninja
   files:
     - CMakeLists.txt
